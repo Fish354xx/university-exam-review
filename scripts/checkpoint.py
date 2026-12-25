@@ -92,7 +92,10 @@ def main():
     args = parser.parse_args()
 
     root = Path(args.project).resolve()
-    path = root / "result" / ".review-progress" / "state.json"
+    path = root / ".review-work" / ".review-progress" / "state.json"
+    legacy_path = root / "result" / ".review-progress" / "state.json"
+    if not path.exists() and legacy_path.exists():
+        path = legacy_path
     state = json.loads(path.read_text(encoding="utf-8"))["units"] if path.exists() else {}
     if args.command == "status":
         statuses = {}

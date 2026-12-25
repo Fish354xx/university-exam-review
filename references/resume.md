@@ -1,6 +1,8 @@
 # 断点恢复
 
-每个课程项目独立保存恢复状态于 `result/.review-progress/state.json`，中间产物放在 `result/` 下，沿用已有有效文件。调用 `scripts/checkpoint.py`（相对于 Skill 根目录），该脚本仅依赖 Python 标准库。
+每个课程项目独立保存恢复状态于 `.review-work/.review-progress/state.json`，中间产物放在 `.review-work/` 下，沿用已有有效文件。调用 `scripts/checkpoint.py`（相对于 Skill 根目录），该脚本仅依赖 Python 标准库。
+
+旧布局项目若仅存在 `result/.review-progress/state.json`，脚本仍能读取旧状态。迁移时先校验原有检查点，将本次最终 PDF 以外的已确认生成产物移至 `.review-work/`，按相对路径更新检查点的输入及输出映射，并重新计算受路径变更影响的依赖摘要；不得把原本失效的单元标记为有效。迁移后再次检查状态，保留原始检查点备份。
 
 ## 工作单元与依赖
 
@@ -18,8 +20,8 @@
 
 ```text
 python SKILL_ROOT/scripts/checkpoint.py status
-python SKILL_ROOT/scripts/checkpoint.py record "extract:lecture-02" --input "课程PPT/lecture-02.pdf" --output "result/extracted/lecture-02.txt"
-python SKILL_ROOT/scripts/checkpoint.py record "write:chapter-02" --dep "extract:lecture-02" --output "result/chapters/chapter-02.typ"
+python SKILL_ROOT/scripts/checkpoint.py record "extract:lecture-02" --input "课程PPT/lecture-02.pdf" --output ".review-work/extracted/lecture-02.txt"
+python SKILL_ROOT/scripts/checkpoint.py record "write:chapter-02" --dep "extract:lecture-02" --output ".review-work/chapters/chapter-02.typ"
 python SKILL_ROOT/scripts/checkpoint.py check "write:chapter-02"
 ```
 
@@ -27,10 +29,10 @@ python SKILL_ROOT/scripts/checkpoint.py check "write:chapter-02"
 
 ## 恢复顺序
 
-1. 读取 `status` 与现有 `result/`，确认已存在的产物及待处理范围。检查点不存在时，核对旧产物与当前输入、规则及范围，确认可靠后补记检查点；现有产物不可验证时只重做相应单元。
+1. 读取 `status` 与现有 `.review-work/`、`result/`，确认已存在的产物及待处理范围。检查点不存在时，核对旧产物与当前输入、规则及范围，确认可靠后补记检查点；现有产物不可验证时只重做相应单元。
 2. 完成每个批次或章节后实际检查产物可读性、范围与质量，再调用 `record`。仅在真正完成后记录，正在处理或失败的单元保持待处理状态。
 3. 重新进入时检查所需单元，逐个复用有效单元。新增、删除或修改源文件时重新生成资料清单，增量刷新相关单元与受影响下游内容。用户明确修改要求时，按受影响范围重做相应单元，利用未受影响的识别结果。
 4. 处理异常时保留已验证的结果和未完成单元的信息，尝试可行的恢复方法。若某单元遇到权限或工具阻碍，先处理可独立完成的单元。长流程应将进度写入项目文件，避免只保存于对话。
 5. 完成合并和验收，重新校验最终 PDF 及验证报告后才交付。若已记录的 `verify:pdf` 有效，同时用户要求和资料未变，可直接返回已验证的最终 PDF。
 
-每次重新启动工作均重新扫描四个规定输入目录的文件清单，确认新增和删除的文件、考试范围及当前 Skill 规则。检查点的有效性意味着记录的文件与依赖未变，内容是否完整仍由资料清单和质量检查判断。已有中间资料、验证报告和旧版 PDF 应保留，用户明确要求清空测试项目时例外。
+每次重新启动工作均重新扫描四个规定输入目录的文件清单，确认新增和删除的文件、考试范围及当前 Skill 规则。检查点的有效性意味着记录的文件与依赖未变，内容是否完整仍由资料清单和质量检查判断。已有中间资料、验证报告和旧版 PDF 应保留在 `.review-work/`，用户明确要求清空测试项目时例外。

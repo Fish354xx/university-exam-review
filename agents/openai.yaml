@@ -1,4 +1,4 @@
 interface:
   display_name: "大学期末复习精讲"
   short_description: "整合课程PPT、平时作业与全部参考试题生成系统期末复习精讲PDF"
-  default_prompt: "使用 $university-exam-review 整理当前项目的课程资料，空文件夹默认无对应资料，启用断点续传，按考试范围与PPT生成完整的ElegantBook风格期末复习精讲PDF，使用专业数学排版、收录参考试题原图（裁除答案与解析），完成知识点、题目、公式、目录和排版验证后保存至result文件夹，持续执行直至交付。"
+  default_prompt: "使用 $university-exam-review 整理当前项目的课程资料，空文件夹默认无对应资料，启用断点续传，按考试范围与PPT生成完整的ElegantBook风格期末复习精讲PDF，使用专业数学排版、收录参考试题原图（裁除答案与解析），完成知识点、题目、公式、目录和排版验证后保存至result文件夹，持续执行直至交付。最终result文件夹仅保留本次期末复习精讲PDF，检查点及中间产物保存在独立的.review-work文件夹。"
